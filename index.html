@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive: Bộ tiêu chí xã NTM thành phố Huế giai đoạn 2026 - 2030</title>
+  <style>
+    :root {
+      --primary: #4A2545; /* Tím Huế */
+      --primary-dark: #331730;
+      --secondary: #0F5C4C; /* Xanh di sản */
+      --accent: #C8963E; /* Vàng đồng */
+      --bg: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --text: #222222;
+      --muted: #5C5854;
+      --border: #E6E0D6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.65;
+    }
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      padding: 56px 20px 48px;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+    .hero .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2.35rem);
+      max-width: 920px;
+      margin: 18px auto 14px;
+      line-height: 1.28;
+    }
+    .hero p {
+      max-width: 760px;
+      margin: 0 auto 24px;
+      opacity: 0.94;
+      font-size: 1rem;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 14px 12px;
+    }
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #FFE099;
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.83rem;
+      opacity: 0.92;
+    }
+
+    /* Sticky Controls Bar */
+    .controls {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      padding: 14px 20px;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+    }
+    .controls-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      border: 1.5px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .search-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 300px;
+      justify-content: flex-end;
+    }
+    .search-input, .agency-select {
+      padding: 8px 12px;
+      border: 1.5px solid #D3CCC0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+    .search-input {
+      min-width: 210px;
+      flex: 1;
+    }
+    .agency-select {
+      max-width: 260px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1160px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+    }
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .nav-card {
+      background: var(--card-bg);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      box-shadow: 0 2px 7px rgba(0,0,0,0.05);
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .nav-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(200, 150, 62, 0.45);
+    }
+    .nav-card.active {
+      border-color: var(--accent);
+      background: #FFFDF8;
+      box-shadow: 0 4px 12px rgba(200, 150, 62, 0.18);
+    }
+    .nav-card .num {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .nav-card .title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-top: 3px;
+      color: var(--primary-dark);
+    }
+    .nav-card .count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Detail Panel */
+    .detail-box {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .detail-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .detail-top h2 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 1.35rem;
+    }
+    .result-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .sub-item {
+      border-bottom: 1px solid #EFECE6;
+      padding: 20px 0;
+    }
+    .sub-item:last-child {
+      border-bottom: none;
+      padding-bottom: 6px;
+    }
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .sub-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      color: var(--primary-dark);
+      flex: 1 1 540px;
+    }
+    .agency-badge {
+      background: #F3EFEA;
+      color: var(--primary-dark);
+      border: 1px solid #DDD4C7;
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .general-bar {
+      background: #F4F8F7;
+      border: 1px solid #D3E5E0;
+      color: var(--secondary);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .group-card {
+      background: #FAF9F7;
+      border: 1px solid #ECE7DF;
+      border-left: 4px solid var(--secondary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .group-card.highlight {
+      background: #FFF9EC;
+      border-color: #EED59B;
+      border-left-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(200, 150, 62, 0.16);
+    }
+    .group-label {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 5px;
+      color: var(--secondary);
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .group-card.highlight .group-label {
+      color: #8F6214;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+    .reset-btn {
+      margin-top: 10px;
+      background: var(--secondary);
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--primary-dark);
+      color: #F5F2EE;
+      text-align: center;
+      padding: 24px 20px;
+      font-size: 0.86rem;
+    }
+    footer p {
+      margin: 4px 0;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 640px) {
+      .detail-box { padding: 18px; }
+      .search-box { justify-content: stretch; }
+      .agency-select { max-width: 100%; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <span class="tag">Interactive • Quyết định số 105/2026/QĐ-UBND</span>
+    <h1>Bộ tiêu chí xã nông thôn mới trên địa bàn thành phố Huế giai đoạn 2026 - 2030</h1>
+    <p>Ban hành kèm theo Quyết định số 105/2026/QĐ-UBND ngày 08/10/2026 của UBND thành phố Huế (có hiệu lực từ ngày 17/10/2026). Tra cứu chi tiết 10 nhóm tiêu chí, yêu cầu theo 3 nhóm xã và cơ quan chủ trì.</p>
+    <div class="stats-strip">
+      <div class="stat-card">
+        <span class="stat-num">10 Tiêu chí</span>
+        <span class="stat-label">Bao phủ toàn diện kinh tế, hạ tầng, số hóa, môi trường, an ninh</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">3 Nhóm xã</span>
+        <span class="stat-label">Phân hóa chỉ tiêu phù hợp điều kiện từng nhóm xã</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">9,5 - 12%/năm</span>
+        <span class="stat-label">Tốc độ tăng thu nhập bình quân đầu người</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">17/10/2026</span>
+        <span class="stat-label">Ngày Quyết định có hiệu lực thi hành</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="controls-inner">
+      <div class="filter-group" role="group" aria-label="Lọc theo nhóm xã">
+        <button class="filter-btn active" onclick="setGroupFilter('all', this)">Tất cả nhóm xã</button>
+        <button class="filter-btn" onclick="setGroupFilter('g1', this)">Xã nhóm 1</button>
+        <button class="filter-btn" onclick="setGroupFilter('g2', this)">Xã nhóm 2</button>
+        <button class="filter-btn" onclick="setGroupFilter('g3', this)">Xã nhóm 3</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="Tìm theo tên tiêu chí, số liệu, nội dung..." oninput="handleSearchOrAgency()">
+        <select id="agencyFilter" class="agency-select" onchange="handleSearchOrAgency()">
+          <option value="all">Tất cả cơ quan chủ trì</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <nav class="criteria-grid" id="criteriaNav" aria-label="Danh sách 10 tiêu chí"></nav>
+    <section class="detail-box" id="detailContainer" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p><strong>Căn cứ dữ liệu:</strong> Phụ lục Bộ tiêu chí xã nông thôn mới trên địa bàn thành phố Huế giai đoạn 2026 - 2030 (Quyết định số 105/2026/QĐ-UBND ngày 08/10/2026 của UBND thành phố Huế).</p>
+    <p>Trang tra cứu tương tác phục vụ công tác thông tin, tuyên truyền và rà soát tiêu chí nông thôn mới giai đoạn 2026 - 2030.</p>
+  </footer>
+
+  <script>
+    const data = [
+      {
+        "id": 1,
+        "name": "1. Quy hoạch",
+        "items": [
+          {
+            "code": "1.1",
+            "title": "Có quy hoạch chung xã hoặc quy hoạch đô thị được phê duyệt, được công bố công khai đúng thời hạn và ban hành kế hoạch thực hiện quy hoạch",
+            "general": "Đạt",
+            "g1": "Có quy hoạch chung xã hoặc quy hoạch đô thị",
+            "g2": "Có quy hoạch chung xã hoặc quy hoạch đô thị",
+            "g3": "Có quy hoạch chung xã hoặc quy hoạch đô thị",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "1.2",
+            "title": "Có quy hoạch chi tiết xây dựng trung tâm xã hoặc quy hoạch chi tiết điểm dân cư mới",
+            "general": "Đạt",
+            "g1": "Có Quy hoạch chi tiết cụ thể hóa quy hoạch chung đô thị hoặc quy hoạch phân khu (nếu có) hoặc quy hoạch chung xã được cấp có thẩm quyền phê duyệt",
+            "g2": "Có Quy hoạch chi tiết cụ thể hóa quy hoạch chung đô thị hoặc quy hoạch phân khu (nếu có) hoặc quy hoạch chung xã được cấp có thẩm quyền phê duyệt",
+            "g3": "Không quy định",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "1.3",
+            "title": "Có quy chế quản lý kiến trúc được phê duyệt hoặc được tích hợp trong quy hoạch chung xã",
+            "general": "Đạt",
+            "g1": "Có Quy chế quản lý kiến trúc đô thị hoặc Quy chế quản lý kiến trúc điểm dân cư nông thôn hoặc nội dung quy hoạch chung xã có tích hợp Quy chế quản lý kiến trúc điểm dân cư nông thôn",
+            "g2": "Có Quy chế quản lý kiến trúc đô thị hoặc Quy chế quản lý kiến trúc điểm dân cư nông thôn hoặc nội dung quy hoạch chung xã có tích hợp Quy chế quản lý kiến trúc điểm dân cư nông thôn",
+            "g3": "Không quy định",
+            "agency": "Sở Xây dựng"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "2. Hạ tầng kinh tế - xã hội",
+        "items": [
+          {
+            "code": "2.1.1",
+            "title": "Cấp kỹ thuật đường xã",
+            "general": "Đạt",
+            "g1": "100% đạt cấp kỹ thuật đường đô thị (TCVN 13592:2022)",
+            "g2": "Tối thiểu đạt Cấp A theo TCVN 10380:2014 (Đường giao thông nông thôn - Yêu cầu thiết kế); bảo đảm đủ hạ tầng kỹ thuật (báo hiệu đường bộ, thoát nước, phòng hộ tại đèo dốc/vực sâu, chiếu sáng, vỉa hè qua khu đông dân cư...)",
+            "g3": "Tối thiểu đạt Cấp B theo TCVN 10380:2014",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "2.1.2",
+            "title": "Cứng hóa đường thôn, ngõ, xóm",
+            "general": "Đạt",
+            "g1": "100% bê tông hóa hoặc nhựa hóa",
+            "g2": "Tối thiểu 90% bê tông hóa hoặc nhựa hóa",
+            "g3": "Tối thiểu ≥70% bê tông hóa hoặc nhựa hóa",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "2.1.3",
+            "title": "Bảo đảm kết nối giao thông",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "2.1.4",
+            "title": "Tỷ lệ km đường xã được trồng cây xanh dọc tuyến đường",
+            "general": "≥50%",
+            "g1": "Có tối thiểu 50% chiều dài đường xã được trồng cây xanh dọc tuyến đường",
+            "g2": "Có tối thiểu 50% chiều dài đường xã được trồng cây xanh dọc tuyến đường",
+            "g3": "Có tối thiểu 50% chiều dài đường xã được trồng cây xanh dọc tuyến đường",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "2.1.5",
+            "title": "Bảo trì đường giao thông nông thôn hằng năm",
+            "general": "Đạt",
+            "g1": "Có 100% đường giao thông nông thôn trên địa bàn được tổ chức thực hiện công tác bảo trì hàng năm",
+            "g2": "Có 100% đường giao thông nông thôn trên địa bàn được tổ chức thực hiện công tác bảo trì hàng năm",
+            "g3": "Có 100% đường giao thông nông thôn trên địa bàn được tổ chức thực hiện công tác bảo trì hàng năm",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "2.2",
+            "title": "Các công trình thủy lợi do xã quản lý được bảo trì hằng năm, đảm bảo diện tích đất sản xuất nông nghiệp được tưới và tiêu nước chủ động",
+            "general": "Đạt",
+            "g1": "Bảo trì hằng năm; diện tích đất sản xuất nông nghiệp tưới và tiêu nước chủ động ≥90%; có áp dụng công nghệ tiên tiến phù hợp nông nghiệp đô thị",
+            "g2": "Bảo trì hằng năm; diện tích đất sản xuất nông nghiệp tưới và tiêu nước chủ động ≥80%; có áp dụng các biện pháp tưới tiết kiệm cho cây trồng chủ lực",
+            "g3": "Bảo trì hằng năm; diện tích đất sản xuất nông nghiệp tưới và tiêu nước chủ động phù hợp điều kiện địa hình, thủy văn, tập quán canh tác địa phương",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "2.3",
+            "title": "Đảm bảo yêu cầu chủ động về phòng, chống thiên tai theo phương châm 4 tại chỗ",
+            "general": "Đạt",
+            "g1": "Đánh giá mức 'Tốt' khi: đảm bảo tất cả các yêu cầu bắt buộc và kết quả chấm điểm đạt từ 85 điểm trở lên theo quy định",
+            "g2": "Đánh giá mức 'Khá' khi: đảm bảo tất cả các yêu cầu bắt buộc và kết quả chấm điểm đạt từ 70 điểm đến dưới 85 điểm theo quy định",
+            "g3": "Đánh giá 'Đạt' khi: đảm bảo tất cả các yêu cầu bắt buộc và kết quả chấm điểm đạt từ 50 điểm đến dưới 70 điểm theo quy định",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "2.4",
+            "title": "Tỷ lệ hộ có đăng ký trực tiếp và được sử dụng điện sinh hoạt, sản xuất đảm bảo an toàn, tin cậy và ổn định",
+            "general": "≥98%",
+            "g1": "≥99%",
+            "g2": "≥99%",
+            "g3": "≥98%",
+            "agency": "Sở Công Thương"
+          },
+          {
+            "code": "2.5",
+            "title": "Cơ sở hạ tầng thương mại nông thôn",
+            "general": "Đạt",
+            "g1": "Có Chợ đạt chuẩn chợ kinh doanh thực phẩm (đạt tiêu chí quy định và đáp ứng các yêu cầu chung theo tiêu chuẩn đánh giá chợ kinh doanh thực phẩm) hoặc có Siêu thị hạng 3 trở lên theo quy định",
+            "g2": "Có chợ đạt tiêu chí quy định và chợ có ít nhất 01 khu vực kinh doanh đáp ứng yêu cầu đối với cơ sở kinh doanh thực phẩm tại chợ theo quy định, hoặc có siêu thị mini trở lên theo quy định",
+            "g3": "Đáp ứng một trong các yêu cầu: Có Chợ đạt tiêu chí theo quy định; hoặc có một trong các loại hình cơ sở bán lẻ khác phù hợp theo quy định",
+            "agency": "Sở Công Thương"
+          },
+          {
+            "code": "2.6",
+            "title": "Có hạ tầng viễn thông đảm bảo phủ sóng, internet đến 100% khu dân cư nông thôn, vùng sản xuất",
+            "general": "Đạt",
+            "g1": "Đến năm 2030, 100% các thôn trên địa bàn xã có khả năng tiếp cận, sử dụng ít nhất một trong hai loại dịch vụ điện thoại (cố định hoặc di động mặt đất) và ít nhất một trong hai loại dịch vụ truy nhập internet băng rộng (cố định hoặc di động mặt đất); dịch vụ viễn thông, Internet hiện có đáp ứng quy chuẩn kỹ thuật quốc gia",
+            "g2": "Đến năm 2030, 100% các thôn trên địa bàn xã có khả năng tiếp cận, sử dụng ít nhất một trong hai loại dịch vụ điện thoại (cố định hoặc di động mặt đất) và ít nhất một trong hai loại dịch vụ truy nhập internet băng rộng (cố định hoặc di động mặt đất); dịch vụ viễn thông, Internet hiện có đáp ứng quy chuẩn kỹ thuật quốc gia",
+            "g3": "Đến năm 2030, 100% các thôn trên địa bàn xã có khả năng tiếp cận, sử dụng ít nhất một trong hai loại dịch vụ điện thoại (cố định hoặc di động mặt đất) và ít nhất một trong hai loại dịch vụ truy nhập internet băng rộng (cố định hoặc di động mặt đất); dịch vụ viễn thông, Internet hiện có đáp ứng quy chuẩn kỹ thuật quốc gia",
+            "agency": "Sở Khoa học và Công nghệ"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "3. Phát triển kinh tế nông thôn",
+        "items": [
+          {
+            "code": "3.1",
+            "title": "Tốc độ tăng thu nhập bình quân đầu người",
+            "general": "Bình quân từ 9,5 - 12%/năm",
+            "g1": "≥9,5%/năm",
+            "g2": "≥9,5%/năm",
+            "g3": "≥9,5%/năm",
+            "agency": "Thống kê thành phố"
+          },
+          {
+            "code": "3.2",
+            "title": "Vùng nguyên liệu tập trung đối với cây trồng, vật nuôi chủ lực của xã được chứng nhận chất lượng, gắn với chế biến và tiêu thụ sản phẩm",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "3.3",
+            "title": "Có mô hình nông nghiệp ứng dụng công nghệ cao hoặc mô hình kinh tế xanh hoặc mô hình kinh tế tuần hoàn hiệu quả",
+            "general": "≥01 mô hình",
+            "g1": "Đạt Ci ≥ 03 mô hình nông nghiệp ứng dụng công nghệ cao hoặc có ≥01 mô hình kinh tế xanh hoặc mô hình kinh tế tuần hoàn hiệu quả",
+            "g2": "Đạt Ci ≥ 02 mô hình nông nghiệp ứng dụng công nghệ cao hoặc có Ci ≥ 01 mô hình kinh tế xanh hoặc mô hình kinh tế tuần hoàn hiệu quả",
+            "g3": "Đạt Ci ≥ 01 mô hình nông nghiệp ứng dụng công nghệ cao hoặc có ≥01 mô hình kinh tế xanh hoặc mô hình kinh tế tuần hoàn hiệu quả",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "3.4",
+            "title": "Có kế hoạch và thực hiện hiệu quả kế hoạch phát triển sản phẩm OCOP gắn với đặc trưng, thế mạnh của địa phương",
+            "general": "Có kế hoạch phát triển sản phẩm OCOP giai đoạn 2026 - 2030",
+            "g1": "Có ít nhất 01 sản phẩm OCOP 4 sao trở lên còn thời hạn, hoặc có ít nhất 02 sản phẩm OCOP 3 sao còn thời hạn và có lộ trình cụ thể trong kế hoạch để phát triển ít nhất 01 sản phẩm OCOP 4 sao trở lên; tỷ lệ chủ thể là các HTX, doanh nghiệp nhỏ và vừa; tỷ lệ phụ nữ, đồng bào dân tộc thiểu số, người khuyết tật (nếu có) điều hành hoạt động sản xuất, kinh doanh duy trì bằng kết quả ở thời điểm ngày 31/12 của năm trước liền kề năm đánh giá",
+            "g2": "Có ít nhất 01 sản phẩm OCOP 4 sao trở lên còn thời hạn, hoặc có ít nhất 02 sản phẩm OCOP 3 sao còn thời hạn và có lộ trình cụ thể trong kế hoạch để phát triển ít nhất 01 sản phẩm OCOP 4 sao trở lên; tỷ lệ chủ thể là các HTX, doanh nghiệp nhỏ và vừa; tỷ lệ phụ nữ, đồng bào dân tộc thiểu số, người khuyết tật (nếu có) điều hành hoạt động sản xuất, kinh doanh duy trì bằng kết quả ở thời điểm ngày 31/12 của năm trước liền kề năm đánh giá",
+            "g3": "Có sản phẩm OCOP được công nhận đạt 3 sao trở lên còn thời hạn; tỷ lệ chủ thể là các HTX, doanh nghiệp nhỏ và vừa; tỷ lệ phụ nữ, đồng bào dân tộc thiểu số, người khuyết tật (nếu có) điều hành hoạt động sản xuất, kinh doanh duy trì tối thiểu bằng kết quả ở thời điểm ngày 31/12 của năm trước liền kề năm đánh giá",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "3.5",
+            "title": "Các mô hình du lịch nông thôn (nếu có) trong quy hoạch chung xã được đầu tư hạ tầng đồng bộ kết nối và hoạt động hiệu quả gắn với đặc trưng của địa phương",
+            "general": "Đạt",
+            "g1": "100% điểm du lịch nông thôn trên địa bàn xã được công nhận là điểm du lịch hoặc là điểm du lịch cộng đồng hoặc được công nhận là sản phẩm OCOP (trong đó ít nhất 01 điểm du lịch đặc trưng, thể hiện bản sắc độc đáo của xã được công nhận sản phẩm OCOP); có sự tăng trưởng về quy mô lượng khách du lịch hằng năm (trong 02 năm trước liền kề năm đánh giá)",
+            "g2": "100% điểm du lịch nông thôn trên địa bàn xã được công nhận là điểm du lịch hoặc là điểm du lịch cộng đồng hoặc được công nhận là sản phẩm OCOP; có sự tăng trưởng về quy mô lượng khách du lịch hằng năm (trong 02 năm trước liền kề năm đánh giá)",
+            "g3": "100% điểm du lịch nông thôn trên địa bàn xã được công nhận là điểm du lịch hoặc là điểm du lịch cộng đồng hoặc được công nhận là sản phẩm OCOP; có sự tăng trưởng về quy mô lượng khách du lịch hằng năm (trong 02 năm trước liền kề năm đánh giá)",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "3.6",
+            "title": "Xã có hợp tác xã hoạt động hiệu quả",
+            "general": "Đạt",
+            "g1": "≥01 Hợp tác xã: tổ chức, hoạt động theo đúng quy định của Luật Hợp tác xã hiện hành; kinh doanh có lãi theo báo cáo tài chính trong 02 năm liên tiếp liền kề trước năm được đề nghị xét công nhận; có tối thiểu 01 loại sản phẩm, dịch vụ cung ứng cho thành viên chính thức phù hợp loại hình HTX; quy mô thành viên đủ lớn (nông nghiệp ≥50, CN-XD ≥20, tài chính-ngân hàng-bảo hiểm ≥100, TM-DV và lĩnh vực khác ≥20) và số lượng thành viên trong 02 năm liên tiếp liền kề tăng tối thiểu 5%/năm (hoặc 10 thành viên/năm)",
+            "g2": "≥01 Hợp tác xã: tổ chức, hoạt động theo đúng quy định của Luật Hợp tác xã hiện hành; kinh doanh có lãi theo báo cáo tài chính trong 02 năm liên tiếp liền kề trước năm được đề nghị xét công nhận; có tối thiểu 01 loại sản phẩm, dịch vụ cung ứng cho thành viên chính thức phù hợp loại hình HTX; quy mô thành viên đủ lớn và số lượng thành viên trong 02 năm liên tiếp liền kề tăng tối thiểu 5%/năm (hoặc 10 thành viên/năm)",
+            "g3": "≥01 Hợp tác xã: tổ chức, hoạt động theo đúng quy định của Luật Hợp tác xã hiện hành; kinh doanh có lãi theo báo cáo tài chính trong 02 năm liên tiếp liền kề trước năm được đề nghị xét công nhận; có tối thiểu 01 loại sản phẩm, dịch vụ cung ứng cho thành viên chính thức phù hợp loại hình HTX; quy mô thành viên đủ lớn và số lượng thành viên trong 02 năm liên tiếp liền kề tăng tối thiểu 5%/năm (hoặc 10 thành viên/năm)",
+            "agency": "Sở Tài chính"
+          },
+          {
+            "code": "3.7",
+            "title": "Có tổ khuyến nông cộng đồng hoạt động hiệu quả",
+            "general": "≥01",
+            "g1": "Không quy định",
+            "g2": "≥01 Tổ khuyến nông đạt kết quả chấm điểm từ 70 điểm trở lên theo quy định",
+            "g3": "≥01 Tổ khuyến nông đạt kết quả chấm điểm từ 60 điểm trở lên theo quy định",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "3.8",
+            "title": "Tỷ lệ hộ nông dân sản xuất, kinh doanh giỏi theo quy định",
+            "general": "≥40%",
+            "g1": "≥60%",
+            "g2": "≥50%",
+            "g3": "≥40%",
+            "agency": "Hội Nông dân"
+          },
+          {
+            "code": "3.9",
+            "title": "Có hoạt động phát triển kinh tế tư nhân trên địa bàn gắn với tạo việc làm, thu nhập cho người lao động địa phương",
+            "general": "Đạt",
+            "g1": "Xây dựng kế hoạch và triển khai hoạt động hỗ trợ doanh nghiệp, hộ kinh doanh trên địa bàn (hoặc tổ chức triển khai theo nhiệm vụ được cấp có thẩm quyền giao); số lượng doanh nghiệp, hộ kinh doanh thành lập mới tăng trung bình từ 10%/năm trở lên trong 02 năm liên tiếp liền kề trước năm được đề nghị xét công nhận; số lao động tham gia đóng bảo hiểm xã hội tại doanh nghiệp, hộ kinh doanh tăng từ 5% trở lên so với năm trước năm được đề nghị xét công nhận",
+            "g2": "Xây dựng kế hoạch và triển khai hoạt động hỗ trợ doanh nghiệp, hộ kinh doanh trên địa bàn (hoặc tổ chức triển khai theo nhiệm vụ được cấp có thẩm quyền giao); số lượng doanh nghiệp, hộ kinh doanh thành lập mới tăng trung bình từ 10%/năm trở lên trong 02 năm liên tiếp liền kề trước năm được đề nghị xét công nhận; số lao động tham gia đóng bảo hiểm xã hội tại doanh nghiệp, hộ kinh doanh tăng từ 5% trở lên so với năm trước năm được đề nghị xét công nhận",
+            "g3": "Xây dựng kế hoạch và triển khai hoạt động hỗ trợ doanh nghiệp, hộ kinh doanh trên địa bàn (hoặc tổ chức triển khai theo nhiệm vụ được cấp có thẩm quyền giao); số lượng doanh nghiệp, hộ kinh doanh thành lập mới tăng trung bình từ 10%/năm trở lên trong 02 năm liên tiếp liền kề trước năm được đề nghị xét công nhận; số lao động tham gia đóng bảo hiểm xã hội tại doanh nghiệp, hộ kinh doanh tăng từ 5% trở lên so với năm trước năm được đề nghị xét công nhận",
+            "agency": "Sở Tài chính"
+          },
+          {
+            "code": "3.10",
+            "title": "Có khu công nghiệp hoặc cụm công nghiệp hoặc làng nghề được công nhận hoặc khu vực sản xuất dịch vụ quy mô phù hợp được quy hoạch, đầu tư xây dựng đảm bảo đáp ứng các quy định của pháp luật",
+            "general": "≥01",
+            "g1": "≥01 (theo Điều 7 Thông tư số 52/2026/TT-BTC ngày 14/5/2026 của Bộ Tài chính; Điều 8, Điều 9 và Phụ lục III Thông tư số 17/2026/TT-BCT ngày 31/3/2026 của Bộ Công thương; Điều 19, Điều 20 Thông tư số 14/2026/TT-BNNMT ngày 27/02/2026 của Bộ Nông nghiệp và Môi trường)",
+            "g2": "≥01 (theo Thông tư 52/2026/TT-BTC, Thông tư 17/2026/TT-BCT, Thông tư 14/2026/TT-BNNMT)",
+            "g3": "≥01 (theo Thông tư 52/2026/TT-BTC, Thông tư 17/2026/TT-BCT, Thông tư 14/2026/TT-BNNMT)",
+            "agency": "Sở Tài chính; Sở Công thương; Sở Nông nghiệp và Môi trường"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "4. Đào tạo nguồn nhân lực nông thôn",
+        "items": [
+          {
+            "code": "4.1",
+            "title": "Tỷ lệ lao động qua đào tạo có bằng cấp, chứng chỉ",
+            "general": "≥27%",
+            "g1": "≥40%",
+            "g2": ">35%",
+            "g3": "≥27%",
+            "agency": "Sở Nội vụ"
+          },
+          {
+            "code": "4.2",
+            "title": "Tỷ lệ người trong độ tuổi theo học các trình độ sau trung học phổ thông",
+            "general": "Đạt",
+            "g1": "≥60%",
+            "g2": "≥50%",
+            "g3": "≥40%",
+            "agency": "Sở Giáo dục và Đào tạo"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "5. Văn hóa, Giáo dục, Y tế",
+        "items": [
+          {
+            "code": "5.1",
+            "title": "Xã đạt tiêu chí về phát triển văn hóa",
+            "general": "Đạt",
+            "g1": "Đảm bảo đạt các yêu cầu: (1) Về cơ sở vật chất văn hóa; (2) Về hoạt động văn hóa cơ sở; (3) Về xây dựng đời sống văn hóa cơ sở; (4) Về di sản văn hóa; (5) Về chuyển đổi số, dữ liệu số và (6) Về nhân lực quản lý văn hóa",
+            "g2": "Đảm bảo đạt các yêu cầu: (1) Về cơ sở vật chất văn hóa; (2) Về hoạt động văn hóa cơ sở; (3) Về xây dựng đời sống văn hóa cơ sở; (4) Về di sản văn hóa; (5) Về chuyển đổi số, dữ liệu số và (6) Về nhân lực quản lý văn hóa",
+            "g3": "Đảm bảo đạt các yêu cầu: (1) Về cơ sở vật chất văn hóa; (2) Về hoạt động văn hóa cơ sở; (3) Về xây dựng đời sống văn hóa cơ sở; (4) Về di sản văn hóa; (5) Về chuyển đổi số, dữ liệu số và (6) Về nhân lực quản lý văn hóa",
+            "agency": "Sở Văn hóa, Thể thao và Du lịch"
+          },
+          {
+            "code": "5.2.1",
+            "title": "Tỷ lệ trường học các cấp (mầm non, tiểu học, trung học cơ sở hoặc trường phổ thông có nhiều cấp học có cấp học cao nhất là trung học cơ sở) đạt chuẩn quốc gia",
+            "general": "Đạt",
+            "g1": "90%",
+            "g2": "80%",
+            "g3": "70%",
+            "agency": "Sở Giáo dục và Đào tạo"
+          },
+          {
+            "code": "5.2.2",
+            "title": "Đạt chuẩn phổ cập giáo dục mầm non cho trẻ từ 3 đến 5 tuổi; duy trì, nâng cao chất lượng phổ cập giáo dục mầm non cho trẻ từ 5 đến 6 tuổi; giáo dục bắt buộc hết THCS; có trung tâm học tập cộng đồng và được nâng cấp thành trung tâm học tập số; đạt chuẩn xóa mù chữ mức độ 2",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Giáo dục và Đào tạo"
+          },
+          {
+            "code": "5.2.3",
+            "title": "Tỷ lệ người trong độ tuổi hoàn thành cấp trung học phổ thông và tương đương",
+            "general": "Đạt",
+            "g1": "90%",
+            "g2": "85%",
+            "g3": "80%",
+            "agency": "Sở Giáo dục và Đào tạo"
+          },
+          {
+            "code": "5.2.4",
+            "title": "Tỷ lệ học sinh tốt nghiệp trung học cơ sở được tiếp tục học trung học phổ thông và các trình độ khác",
+            "general": "Đạt",
+            "g1": "90%",
+            "g2": "85%",
+            "g3": "80%",
+            "agency": "Sở Giáo dục và Đào tạo"
+          },
+          {
+            "code": "5.3",
+            "title": "Xã đạt tiêu chí quốc gia về y tế",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Y tế"
+          },
+          {
+            "code": "5.4",
+            "title": "Trạm y tế xã theo mô hình đơn vị sự nghiệp công lập, bảo đảm cung ứng dịch vụ cơ bản, thiết yếu về phòng bệnh, chăm sóc sức khỏe ban đầu, khám bệnh, chữa bệnh và các dịch vụ chăm sóc xã hội",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Y tế"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "6. Giảm nghèo và An sinh xã hội",
+        "items": [
+          {
+            "code": "6.1",
+            "title": "Tỷ lệ nghèo đa chiều",
+            "general": "<2%",
+            "g1": "<2%",
+            "g2": "<5%",
+            "g3": "<13%",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "6.2",
+            "title": "Tỷ lệ hộ có nhà ở kiên cố",
+            "general": "≥75%",
+            "g1": "≥95%",
+            "g2": "≥85%",
+            "g3": "≥75%",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "6.3",
+            "title": "Tỷ lệ hộ được sử dụng nước sạch theo quy chuẩn",
+            "general": "Đạt",
+            "g1": "Tỷ lệ hộ được sử dụng nước sạch theo quy chuẩn ≥85% (trong đó phải có tỷ lệ hộ được sử dụng nước sạch theo quy chuẩn từ công trình cấp nước tập trung)",
+            "g2": "Tỷ lệ hộ được sử dụng nước sạch theo quy chuẩn ≥80% (trong đó phải có tỷ lệ hộ được sử dụng nước sạch theo quy chuẩn từ công trình cấp nước tập trung)",
+            "g3": "Tỷ lệ hộ được sử dụng nước sạch theo quy chuẩn ≥40% (bao gồm tỷ lệ hộ sử dụng nước sạch từ công trình cấp nước hộ gia đình và công trình cấp nước tập trung nếu có)",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "6.4",
+            "title": "Tỷ lệ hộ đạt tiêu chuẩn '5 không, 3 sạch, 3 an'",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Hội Liên hiệp Phụ nữ Thành phố"
+          },
+          {
+            "code": "6.5",
+            "title": "Đảm bảo bình đẳng giới và phòng ngừa, ứng phó với bạo lực trên cơ sở giới",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Nội vụ"
+          },
+          {
+            "code": "6.6",
+            "title": "Có hoạt động phòng, chống xâm hại trẻ em; chăm sóc, nuôi dưỡng, trợ giúp trẻ em có hoàn cảnh đặc biệt trên địa bàn (nếu có)",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Y tế"
+          },
+          {
+            "code": "6.7",
+            "title": "Đảm bảo an toàn thực phẩm",
+            "general": "Đạt",
+            "g1": "100% số hộ gia đình, cơ sở sản xuất, kinh doanh thực phẩm tại địa bàn xã tuân thủ các quy định về đảm bảo an toàn thực phẩm",
+            "g2": "100% số hộ gia đình, cơ sở sản xuất, kinh doanh thực phẩm tại địa bàn xã tuân thủ các quy định về đảm bảo an toàn thực phẩm",
+            "g3": "100% số hộ gia đình, cơ sở sản xuất, kinh doanh thực phẩm tại địa bàn xã tuân thủ các quy định về đảm bảo an toàn thực phẩm",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "7. Khoa học công nghệ và Chuyển đổi số",
+        "items": [
+          {
+            "code": "7.1",
+            "title": "Điểm bưu chính phục vụ công cộng và chính quyền số tại địa bàn",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Khoa học và Công nghệ"
+          },
+          {
+            "code": "7.2.1",
+            "title": "Tỷ lệ số hóa dữ liệu về nông nghiệp và môi trường: Hồ sơ công việc được xử lý trên môi trường điện tử (trừ hồ sơ công việc thuộc phạm vi bí mật nhà nước) và sử dụng chữ ký số chuyên dùng công vụ để giải quyết công việc",
+            "general": "Đạt",
+            "g1": "≥95%",
+            "g2": "≥85%",
+            "g3": "≥70%",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "7.2.2",
+            "title": "Hồ sơ, tài liệu công việc về nông nghiệp và môi trường phát sinh mới được tạo lập và xử lý trên môi trường điện tử đạt tỷ lệ 100%; hoàn thành số hóa tài liệu lưu trữ",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "7.2.3",
+            "title": "Tỷ lệ thủ tục hành chính về nông nghiệp và môi trường cung cấp dịch vụ công trực tuyến trên tổng số thủ tục hành chính về nông nghiệp và môi trường của xã đạt 100%",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "7.2.4",
+            "title": "Tỷ lệ số hóa hồ sơ, kết quả giải quyết thủ tục hành chính điện tử về nông nghiệp và môi trường của xã",
+            "general": "Đạt",
+            "g1": "≥95%",
+            "g2": "≥85%",
+            "g3": "≥70%",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "7.2.5",
+            "title": "Tỷ lệ khai thác, sử dụng lại thông tin, dữ liệu số hóa về nông nghiệp và môi trường của xã",
+            "general": "Đạt",
+            "g1": "≥95%",
+            "g2": "≥85%",
+            "g3": "≥70%",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "7.3",
+            "title": "Triển khai hiệu quả hoạt động thương mại điện tử",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Không quy định",
+            "agency": "Sở Công thương"
+          },
+          {
+            "code": "7.4",
+            "title": "Có mô hình thôn thông minh",
+            "general": "≥01 mô hình",
+            "g1": "≥01 mô hình đáp ứng các điều kiện: đến năm 2030 bảo đảm 100% số hộ gia đình có khả năng tiếp cận cáp quang khi có nhu cầu với 90% người sử dụng có thể truy nhập Internet cố định, tốc độ trung bình tối thiểu 200 Mb/s; mạng băng rộng di động 5G phủ sóng 99% dân số trên địa bàn; có điểm truy cập số cộng đồng (Nhà văn hóa, điểm sinh hoạt cộng đồng có kết nối Internet cáp quang băng rộng); đến năm 2030 tối thiểu 90% số thuê bao sử dụng điện thoại thông minh trên tổng số thuê bao điện thoại di động trên địa bàn thôn; có thành lập tổ công nghệ số cộng đồng và người dân được phổ biến, tập huấn kỹ năng số tối thiểu 01 lần/năm",
+            "g2": "≥01 mô hình đáp ứng các điều kiện: đến năm 2030 bảo đảm 100% số hộ gia đình có khả năng tiếp cận cáp quang khi có nhu cầu với 90% người sử dụng có thể truy nhập Internet cố định, tốc độ trung bình tối thiểu 200 Mb/s; mạng băng rộng di động 5G phủ sóng 99% dân số trên địa bàn; có điểm truy cập số cộng đồng; đến năm 2030 tối thiểu 90% số thuê bao sử dụng điện thoại thông minh trên tổng số thuê bao điện thoại di động trên địa bàn thôn; có thành lập tổ công nghệ số cộng đồng và người dân được phổ biến, tập huấn kỹ năng số tối thiểu 01 lần/năm",
+            "g3": "Không quy định",
+            "agency": "Sở Khoa học và Công nghệ"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "name": "8. Môi trường và cảnh quan nông thôn",
+        "items": [
+          {
+            "code": "8.1",
+            "title": "Hệ thống thu gom, vận chuyển, xử lý chất thải rắn (nếu có) trên địa bàn đảm bảo yêu cầu về bảo vệ môi trường; tỷ lệ chất thải rắn sinh hoạt được phân loại, thu gom, xử lý và tỷ lệ chất thải rắn sinh hoạt chôn lấp trực tiếp",
+            "general": "Đạt",
+            "g1": "Tỷ lệ chất thải rắn sinh hoạt được phân loại, thu gom, xử lý đạt ≥90%; tỷ lệ chất thải rắn sinh hoạt chôn lấp trực tiếp ≤50% tổng lượng chất thải rắn phát sinh",
+            "g2": "Tỷ lệ chất thải rắn sinh hoạt được phân loại, thu gom, xử lý đạt ≥80%; tỷ lệ chất thải rắn sinh hoạt chôn lấp trực tiếp ≤50% tổng lượng chất thải rắn phát sinh",
+            "g3": "Tỷ lệ chất thải rắn sinh hoạt được phân loại, thu gom, xử lý đạt ≥80%; tỷ lệ chất thải rắn sinh hoạt chôn lấp trực tiếp ≤50% tổng lượng chất thải rắn phát sinh",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "8.2",
+            "title": "Tỷ lệ chất thải chăn nuôi, chất thải hữu cơ, phụ phẩm nông nghiệp được thu gom, xử lý, tái chế thành sản phẩm, nguyên liệu, nhiên liệu, phân bón",
+            "general": "≥90%",
+            "g1": "≥90%",
+            "g2": "≥90%",
+            "g3": "≥90%",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "8.3",
+            "title": "Tỷ lệ cơ sở sản xuất, kinh doanh, dịch vụ, làng nghề (nếu có) theo quy hoạch và tuân thủ quy định của pháp luật về bảo vệ môi trường",
+            "general": "100%",
+            "g1": "100%",
+            "g2": "100%",
+            "g3": "100%",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          },
+          {
+            "code": "8.4",
+            "title": "Có phương án và thực hiện phương án phù hợp về thoát nước, thu gom và xử lý nước thải sinh hoạt tại các khu dân cư nông thôn trên địa bàn xã đảm bảo yêu cầu về bảo vệ môi trường",
+            "general": "Đạt",
+            "g1": "Có phương án thoát nước mặt và thu gom, xử lý nước thải sinh hoạt phù hợp địa hình, khu dân cư; có giải pháp công trình và phi công trình giảm ngập úng, ô nhiễm môi trường; thu gom và xử lý nước thải bằng biện pháp phù hợp (phi tập trung) đạt ≥50% VÀ có ít nhất 01 công trình xử lý nước thải sinh hoạt tập trung đạt quy chuẩn kỹ thuật môi trường",
+            "g2": "Có phương án thoát nước mặt và thu gom, xử lý nước thải sinh hoạt phù hợp địa hình, khu dân cư; có giải pháp công trình và phi công trình giảm ngập úng, ô nhiễm môi trường; đảm bảo tỷ lệ nước thải sinh hoạt được thu gom và xử lý bằng các biện pháp phù hợp (phi tập trung) đạt ≥50%",
+            "g3": "Xã phải có phương án thoát nước mặt và thu gom, xử lý nước thải sinh hoạt phù hợp với địa hình và khu dân cư; có giải pháp xây dựng công trình và phi công trình nhằm giảm thiểu ngập úng và ô nhiễm môi trường",
+            "agency": "Sở Xây dựng"
+          },
+          {
+            "code": "8.5",
+            "title": "Cảnh quan, không gian xanh - sạch - đẹp, an toàn; có mô hình cải tạo, phục hồi cảnh quan, xử lý chất lượng nước mặt ao hồ, kênh mương trên địa bàn",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Nông nghiệp và Môi trường"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "name": "9. Xây dựng hệ thống chính trị và Hành chính công",
+        "items": [
+          {
+            "code": "9.1",
+            "title": "Đảng Bộ, chính quyền, Mặt trận Tổ quốc và các tổ chức chính trị - xã hội xã được đánh giá, xếp loại hoàn thành tốt nhiệm vụ trở lên",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Nội vụ"
+          },
+          {
+            "code": "9.2",
+            "title": "Trung tâm phục vụ hành chính công hoạt động hiệu quả, tỷ lệ thủ tục hành chính được thực hiện theo dịch vụ công trực tuyến toàn trình đạt ≥90%",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Văn phòng UBND thành phố"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "name": "10. Tiếp cận pháp luật và An ninh, Quốc phòng",
+        "items": [
+          {
+            "code": "10.1",
+            "title": "Xã đạt chuẩn tiếp cận pháp luật",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Sở Tư pháp"
+          },
+          {
+            "code": "10.2",
+            "title": "An ninh, trật tự được bảo đảm; phong trào toàn dân bảo vệ an ninh Tổ quốc hoạt động hiệu quả; lực lượng tham gia bảo vệ an ninh, trật tự ở cơ sở phát huy hiệu quả, đảm bảo số lượng, chất lượng, điều kiện hoạt động",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Công an thành phố"
+          },
+          {
+            "code": "10.3",
+            "title": "Có hệ thống camera AI giám sát an ninh trên địa bàn toàn xã",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Công an thành phố"
+          },
+          {
+            "code": "10.4",
+            "title": "Xây dựng lực lượng dân quân vững mạnh, rộng khắp và hoàn thành các chỉ tiêu quân sự, quốc phòng",
+            "general": "Đạt",
+            "g1": "Đạt",
+            "g2": "Đạt",
+            "g3": "Đạt",
+            "agency": "Bộ Chỉ huy Quân sự thành phố"
+          }
+        ]
+      }
+    ];
+
+    let activeCriteriaId = data[0].id;
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let selectedAgency = 'all';
+
+    function populateAgencies() {
+      const agencySet = new Set();
+      data.forEach(c => c.items.forEach(item => agencySet.add(item.agency)));
+      const select = document.getElementById('agencyFilter');
+      Array.from(agencySet).sort((a, b) => a.localeCompare(b, 'vi')).forEach(agency => {
+        const opt = document.createElement('option');
+        opt.value = agency;
+        opt.textContent = agency;
+        select.appendChild(opt);
+      });
+    }
+
+    function matchesFilter(item) {
+      const matchAgency = selectedAgency === 'all' || item.agency === selectedAgency;
+      if (!matchAgency) return false;
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase().trim();
+      return (
+        item.code.toLowerCase().includes(q) ||
+        item.title.toLowerCase().includes(q) ||
+        item.general.toLowerCase().includes(q) ||
+        item.g1.toLowerCase().includes(q) ||
+        item.g2.toLowerCase().includes(q) ||
+        item.g3.toLowerCase().includes(q) ||
+        item.agency.toLowerCase().includes(q)
+      );
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('criteriaNav');
+      nav.innerHTML = data.map(c => {
+        const matchedCount = c.items.filter(matchesFilter).length;
+        return `
+          <div class="nav-card ${c.id === activeCriteriaId ? 'active' : ''}" onclick="selectCriteria(${c.id})">
+            <div class="num">TIÊU CHÍ ${c.id}</div>
+            <div class="title">${c.name.replace(/^\d+\.\s*/, '')}</div>
+            <div class="count">${matchedCount} chỉ tiêu phù hợp</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDetails() {
+      const criteria = data.find(c => c.id === activeCriteriaId);
+      const container = document.getElementById('detailContainer');
+      const filteredItems = criteria.items.filter(matchesFilter);
+
+      const hasActiveSearchOrAgency = searchQuery.trim() !== '' || selectedAgency !== 'all';
+
+      if (filteredItems.length === 0) {
+        container.innerHTML = `
+          <div class="detail-top">
+            <h2>${criteria.name}</h2>
+            <span class="result-meta">0 chỉ tiêu khớp điều kiện lọc</span>
+          </div>
+          <div class="empty-state">
+            <p>Không tìm thấy chỉ tiêu nào trong <strong>${criteria.name}</strong> khớp với bộ lọc hiện tại.</p>
+            <button class="reset-btn" onclick="resetFilters()">Xóa bộ lọc tìm kiếm</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="detail-top">
+          <h2>${criteria.name}</h2>
+          <span class="result-meta">Hiển thị ${filteredItems.length}/${criteria.items.length} chỉ tiêu</span>
+        </div>
+        ${filteredItems.map(item => `
+          <div class="sub-item">
+            <div class="sub-header">
+              <div class="sub-title">${item.code}. ${item.title}</div>
+              <span class="agency-badge">Chủ trì: ${item.agency}</span>
+            </div>
+            <div class="general-bar"><strong>Chỉ tiêu chung:</strong> ${item.general}</div>
+            <div class="group-grid">
+              ${(currentFilter === 'all' || currentFilter === 'g1') ? `
+                <div class="group-card ${currentFilter === 'g1' ? 'highlight' : ''}">
+                  <span class="group-label">Xã nhóm 1</span>
+                  ${item.g1}
+                </div>` : ''}
+              ${(currentFilter === 'all' || currentFilter === 'g2') ? `
+                <div class="group-card ${currentFilter === 'g2' ? 'highlight' : ''}">
+                  <span class="group-label">Xã nhóm 2</span>
+                  ${item.g2}
+                </div>` : ''}
+              ${(currentFilter === 'all' || currentFilter === 'g3') ? `
+                <div class="group-card ${currentFilter === 'g3' ? 'highlight' : ''}">
+                  <span class="group-label">Xã nhóm 3</span>
+                  ${item.g3}
+                </div>` : ''}
+            </div>
+          </div>
+        `).join('')}
+        ${hasActiveSearchOrAgency ? '' : ''}
+      `;
+    }
+
+    function selectCriteria(id) {
+      activeCriteriaId = id;
+      renderNav();
+      renderDetails();
+    }
+
+    function setGroupFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderDetails();
+    }
+
+    function handleSearchOrAgency() {
+      searchQuery = document.getElementById('searchInput').value;
+      selectedAgency = document.getElementById('agencyFilter').value;
+      renderNav();
+      const currentCriteria = data.find(c => c.id === activeCriteriaId);
+      if (currentCriteria.items.filter(matchesFilter).length === 0) {
+        const firstMatch = data.find(c => c.items.some(matchesFilter));
+        if (firstMatch) activeCriteriaId = firstMatch.id;
+      }
+      renderNav();
+      renderDetails();
+    }
+
+    function resetFilters() {
+      searchQuery = '';
+      selectedAgency = 'all';
+      currentFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('agencyFilter').value = 'all';
+      document.querySelectorAll('.filter-btn').forEach((b, idx) => {
+        b.classList.toggle('active', idx === 0);
+      });
+      renderNav();
+      renderDetails();
+    }
+
+    populateAgencies();
+    renderNav();
+    renderDetails();
+  </script>
+</body>
+</html>
